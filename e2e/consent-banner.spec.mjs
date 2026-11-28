@@ -2,6 +2,7 @@
 // until the visitor chooses, Accept and Reject with equal weight, analytics
 // cookies and storage cleared unless accepted, Cookie settings in the footer
 // brings it back, and it never becomes the page's largest paint.
+// The banner appears on the visitor's first move (Lighthouse never moves).
 // Phone and desktop.
 import { expect, test } from "@playwright/test";
 
@@ -21,6 +22,16 @@ const hydrated = async (page) => {
   await page.waitForLoadState("load");
   await page.waitForTimeout(800);
 };
+
+/**
+ * Open the page as a visitor would: the banner appears on the first touch,
+ * scroll, key press or pointer move, once React has hydrated.
+ */
+async function visit(page, path) {
+  await page.goto(path);
+  await hydrated(page);
+  await page.mouse.move(8, 8);
+}
 
 const analyticsCookies = async (context) =>
   (await context.cookies()).map((c) => c.name).filter((n) => /^(_ga|ph_|__ph_)/.test(n)).sort();
@@ -44,7 +55,7 @@ async function plantAnalytics(page, context) {
 }
 
 test("no choice: the banner shows, with the approved words and two equal buttons", async ({ page }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await expect(banner(page)).toBeVisible();
   await expect(banner(page).locator("p")).toContainText(TEXT);
   await expect(banner(page).getByRole("button")).toHaveText(["Accept analytics", "Reject analytics"]);
@@ -78,14 +89,14 @@ test("no choice: the banner shows, with the approved words and two equal buttons
 
 test("the privacy link appears only once /privacy is built", async ({ page, request }) => {
   const built = (await request.get("/privacy")).status() === 200;
-  await page.goto("/");
+  await visit(page, "/");
   const link = banner(page).getByRole("link", { name: "How we use your data" });
   if (built) await expect(link).toHaveAttribute("href", "/privacy#cookies-and-analytics");
   else await expect(link).toHaveCount(0);
 });
 
 test("placement: a card in the bottom corner, 400px at most, the width less 32px on phones", async ({ page }) => {
-  await page.goto("/");
+  await visit(page, "/");
   const box = await banner(page).boundingBox();
   const vw = page.viewportSize().width;
   const vh = page.viewportSize().height;
@@ -104,28 +115,28 @@ test("ignoring it means no consent: no choice stored, nothing from Google or Pos
   page.on("request", (r) => {
     if (/googletagmanager|google-analytics|posthog/.test(r.url())) calls.push(r.url());
   });
-  await page.goto("/");
+  await visit(page, "/");
   await expect(banner(page)).toBeVisible();
   await page.mouse.wheel(0, 600);
   await page.waitForTimeout(500);
-  await page.goto("/results");
+  await visit(page, "/results");
   await expect(banner(page)).toBeVisible();
   expect(await stored(page)).toBeNull();
   expect(calls).toEqual([]);
 });
 
 test("Accept: the banner goes, the choice is kept across pages and visits", async ({ page }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await accept(page).click();
   await expect(banner(page)).toHaveCount(0);
   expect(await stored(page)).toBe("accepted");
-  await page.goto("/about");
+  await visit(page, "/about");
   await hydrated(page);
   await expect(banner(page)).toHaveCount(0);
 });
 
 test("Reject: the banner goes and every _ga* and ph_* cookie and storage key is cleared", async ({ page, context }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await plantAnalytics(page, context);
   await reject(page).click();
   await expect(banner(page)).toHaveCount(0);
@@ -141,20 +152,22 @@ test("Reject: the banner goes and every _ga* and ph_* cookie and storage key is 
 });
 
 test("unless accepted, leftovers are cleared on every page load", async ({ page, context }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await plantAnalytics(page, context);
   await page.reload();
+  await hydrated(page);
+  await page.mouse.move(8, 8);
   await expect(banner(page)).toBeVisible();
   await expect.poll(() => analyticsCookies(context)).toEqual([]);
 
   await reject(page).click();
   await plantAnalytics(page, context);
-  await page.goto("/results");
+  await visit(page, "/results");
   await expect.poll(() => analyticsCookies(context)).toEqual([]);
 });
 
 test("accepted: analytics cookies are left alone", async ({ page, context }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await accept(page).click();
   await plantAnalytics(page, context);
   await page.reload();
@@ -163,7 +176,7 @@ test("accepted: analytics cookies are left alone", async ({ page, context }) => 
 });
 
 test("Cookie settings: brings the banner back with focus on it; a choice returns focus", async ({ page, context }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await accept(page).click();
   await settings(page).scrollIntoViewIfNeeded();
   await settings(page).click();
@@ -179,7 +192,7 @@ test("Cookie settings: brings the banner back with focus on it; a choice returns
 });
 
 test("keyboard: Cookie settings is a button in the footer's legal row; Enter opens the banner", async ({ page }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await reject(page).click();
   const legal = page.locator("body > footer").getByRole("navigation", { name: "Legal" });
   await expect(legal.getByRole("button", { name: "Cookie settings" })).toHaveCount(1);
@@ -191,9 +204,17 @@ test("keyboard: Cookie settings is a button in the footer's legal row; Enter ope
   expect(["How we use your data →", "Accept analytics"]).toContain(focused);
 });
 
+test("until the first move, no banner (so it never weighs on the first load)", async ({ page }) => {
+  await page.goto("/");
+  await hydrated(page);
+  await expect(banner(page)).toHaveCount(0);
+  await page.mouse.move(8, 8);
+  await expect(banner(page)).toBeVisible();
+});
+
 test("the banner is never the page's largest paint", async ({ page }) => {
   for (const path of ["/", "/book-a-call", "/results", "/the-ascent", "/about"]) {
-    await page.goto(path);
+    await visit(page, path);
     await expect(banner(page)).toBeVisible();
     const inBanner = await page.evaluate(
       () =>
@@ -211,7 +232,7 @@ test("the banner is never the page's largest paint", async ({ page }) => {
 
 test("no sideways scroll on a 360px phone with the banner open", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/");
+  await visit(page, "/");
   await expect(banner(page)).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -230,7 +251,7 @@ test.describe("motion (no reduce motion)", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("the banner rises into place once, in 0.3 s", async ({ page }) => {
-    await page.goto("/");
+    await visit(page, "/");
     await expect(banner(page)).toBeVisible();
     const a = await banner(page).evaluate((el) => {
       const s = getComputedStyle(el);
@@ -242,7 +263,7 @@ test.describe("motion (no reduce motion)", () => {
 });
 
 test("still version (reduce motion): in place at once", async ({ page }) => {
-  await page.goto("/");
+  await visit(page, "/");
   const s = await banner(page).evaluate((el) => ({
     name: getComputedStyle(el).animationName,
     opacity: getComputedStyle(el).opacity,
@@ -251,7 +272,7 @@ test("still version (reduce motion): in place at once", async ({ page }) => {
 });
 
 test("keyboard focus is never hidden under the open card", async ({ page }) => {
-  await page.goto("/");
+  await visit(page, "/");
   await expect(banner(page)).toBeVisible();
   const card = await banner(page).boundingBox();
   // The footer's last links, at the very end of the page.

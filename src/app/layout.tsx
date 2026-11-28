@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
-import { ConsentBanner } from "@/components/consent-banner/consent-banner";
+import { ConsentBannerHost } from "@/components/consent-banner/consent-banner-host";
 import { SiteFooter } from "@/components/site-footer/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Analytics } from "@/lib/analytics";
@@ -81,7 +81,7 @@ export default function RootLayout({
         <SiteHeader />
         {children}
         <SiteFooter />
-        <ConsentBanner privacyHref={privacyHref} />
+        <ConsentBannerHost privacyHref={privacyHref} />
         <Analytics />
       </body>
     </html>
