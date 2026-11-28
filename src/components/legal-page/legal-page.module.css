@@ -1,0 +1,357 @@
+/*
+ * The legal pages (Privacy, Terms), layout B. Used by these two pages only,
+ * so a CSS module (design system, CSS for shared sections).
+ */
+
+/* ----- Head ----- */
+
+.head {
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding: clamp(3rem, 6vw, 5.5rem) var(--spacing-gutter) clamp(2rem, 4vw, 3rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--text-eyebrow--font-weight);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 19ch;
+  text-wrap: balance;
+  margin: 1rem 0 0;
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+}
+
+.lead {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
+  text-wrap: pretty;
+}
+
+.updated {
+  margin: 0.75rem 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+
+/* ----- Body ----- */
+
+.body {
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding: 0 var(--spacing-gutter) var(--spacing-section);
+}
+
+/* "The short version" on a surface panel. */
+.summary {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.summaryTitle {
+  margin: 0;
+  text-wrap: balance;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+}
+
+.summaryList {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 70ch;
+  margin: 1rem 0 0;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+/* Links in running text: plain underline, no glyph (design system). */
+.summary a,
+.prose a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .summary a:hover,
+  .prose a:hover {
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+.split {
+  display: grid;
+  gap: 3rem;
+}
+
+/* ----- Contents: held still on the left from 860px ----- */
+
+.contents {
+  display: none;
+}
+
+.contentsTitle {
+  margin: 0 0 0.625rem;
+  color: var(--color-muted);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--text-eyebrow--font-weight);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+}
+
+.contentsList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contentsLink {
+  display: block;
+  padding: 0.4375rem 0 0.4375rem 0.875rem;
+  border-left: 2px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+/* Hover underlines in ink, real pointers only (an animation may hold the
+   link's colour, so the underline is the hover feedback). */
+@media (hover: hover) and (pointer: fine) {
+  .contentsLink:hover,
+  .foldList a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-ink);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25rem;
+  }
+}
+
+@media (width >= 53.75rem) {
+  .split {
+    grid-template-columns: 5fr 7fr;
+    gap: 4rem;
+  }
+
+  .contents {
+    position: sticky;
+    top: calc(var(--head-h, 5.25rem) + 1rem);
+    display: block;
+    align-self: start;
+    /* Never taller than the screen (design system): a long list scrolls. */
+    max-height: calc(100vh - var(--head-h, 5.25rem) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .fold {
+    display: none;
+  }
+}
+
+/* ----- Phones: a folded "On this page" list ----- */
+
+.fold {
+  border-block: 1px solid var(--color-line);
+}
+
+.foldSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+
+.foldSummary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron of a toggle (design system: text links and toggles). */
+.foldSummary::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.25rem;
+  border-right: 1.5px solid currentcolor;
+  border-bottom: 1.5px solid currentcolor;
+  content: "";
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.fold[open] > .foldSummary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+.foldList {
+  display: grid;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  list-style: none;
+}
+
+.foldList a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+/* ----- Sections ----- */
+
+.text {
+  min-width: 0;
+}
+
+.section {
+  position: relative;
+  max-width: 62ch;
+  padding-block: 1.75rem 0.5rem;
+}
+
+/* The hairline is its own layer, so it can draw with a transform. */
+.section::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background-color: var(--color-line);
+  content: "";
+  transform-origin: left;
+}
+
+.sectionTitle {
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+}
+
+.prose {
+  color: var(--color-muted);
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 1rem;
+}
+
+.prose ul {
+  display: grid;
+  gap: 0.375rem;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.summaryList li::marker,
+.prose li::marker {
+  color: var(--color-muted);
+}
+
+.prose strong {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ----- Motion ----- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Each section's hairline draws and its heading settles as it enters,
+       finished before the section is wholly on screen (AC family). */
+    .section::before {
+      animation: legal-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    .sectionTitle {
+      animation: legal-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 100%;
+    }
+
+    /* The section being read: its link turns ink with an accent rule, from
+       the moment its top passes the middle of the screen until the next
+       section's does (named view timelines, set on each section, scoped to
+       the split; The Ascent's phone bar method). */
+    @media (width >= 53.75rem) {
+      .contentsLink {
+        animation-name: legal-on, legal-off;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both, forwards;
+        animation-timeline: var(--on), var(--off);
+        animation-range: cover 50vh cover calc(50vh + 1px);
+      }
+
+      .contentsLink[data-last] {
+        animation-name: legal-on;
+        animation-fill-mode: both;
+        animation-timeline: var(--on);
+      }
+    }
+  }
+}
+
+@keyframes legal-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes legal-settle {
+  from {
+    opacity: 0;
+    translate: 0 0.625rem;
+  }
+}
+
+@keyframes legal-on {
+  from {
+    border-left-color: var(--color-line);
+    color: var(--color-muted);
+  }
+  to {
+    border-left-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+}
+
+@keyframes legal-off {
+  from {
+    border-left-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+  to {
+    border-left-color: var(--color-line);
+    color: var(--color-muted);
+  }
+}

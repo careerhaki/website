@@ -8,6 +8,7 @@ const pages = [
   { name: "results", path: "/results" },
   { name: "the-ascent", path: "/the-ascent" },
   { name: "about", path: "/about" },
+  { name: "privacy", path: "/privacy" },
 ];
 
 for (const { name, path } of pages) {
