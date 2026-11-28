@@ -24,19 +24,16 @@ import { CONSENT_EVENT, type ConsentChoice, clearAnalyticsStorage, saveConsent }
  * - Reject clears any `_ga*` and `ph_*` cookies and storage at once (the
  *   host also clears them on every page unless the choice is "accepted").
  */
-export function ConsentBanner({
-  privacyHref,
-  opener,
-  request,
-  onClose,
-}: {
+export type ConsentBannerProps = {
   privacyHref: string | null;
   /** The Cookie settings button that opened it, if any: focus goes back there. */
   opener: HTMLElement | null;
   /** Changes on each Cookie settings click, so a click while open refocuses it. */
   request: number;
   onClose: () => void;
-}) {
+};
+
+export function ConsentBanner({ privacyHref, opener, request, onClose }: ConsentBannerProps) {
   const regionRef = useRef<HTMLElement>(null);
 
   // Opened from Cookie settings: focus moves to the banner.

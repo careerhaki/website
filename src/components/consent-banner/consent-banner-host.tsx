@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ComponentType, useEffect, useState } from "react";
 
-import { clearAnalyticsStorage, readConsent } from "@/lib/consent";
-
-import { ConsentBanner } from "./consent-banner";
+import type { ConsentBannerProps } from "./consent-banner";
 
 /** The footer's Cookie settings button carries this attribute. */
 export const COOKIE_SETTINGS_ATTR = "data-cookie-settings";
 
-// Imported directly: `next/dynamic` added about 5 KB to every page's first
-// script, more than the banner itself (28 November 2026).
+// The banner's code is its own chunk, fetched with a plain import() on the
+// first move: in every page's first script it cost the homepage a
+// Lighthouse point in CI, and `next/dynamic` added about 5 KB of its own
+// (28 November 2026).
+let bannerModule: Promise<ComponentType<ConsentBannerProps>> | null = null;
+const loadBanner = () =>
+  (bannerModule ??= import("./consent-banner").then((m) => m.ConsentBanner));
 
 type Open = { opener: HTMLElement | null; request: number };
 
@@ -31,6 +34,19 @@ type Open = { opener: HTMLElement | null; request: number };
  */
 export function ConsentBannerHost({ privacyHref }: { privacyHref: string | null }) {
   const [open, setOpen] = useState<Open | null>(null);
+  const [Banner, setBanner] = useState<ComponentType<ConsentBannerProps> | null>(null);
+
+  // Fetch the banner's code once it is wanted.
+  useEffect(() => {
+    if (!open || Banner) return;
+    let live = true;
+    loadBanner().then((component) => {
+      if (live) setBanner(() => component);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open, Banner]);
 
   useEffect(() => {
     const firstMoves = ["pointerdown", "pointermove", "touchstart", "scroll", "keydown"] as const;
@@ -42,12 +58,17 @@ export function ConsentBannerHost({ privacyHref }: { privacyHref: string | null 
       for (const name of firstMoves) window.removeEventListener(name, onFirstMove);
     };
 
+    // The consent helpers load at idle time too, out of the first script.
+    let live = true;
     const check = () => {
-      const choice = readConsent();
-      if (choice !== "accepted") clearAnalyticsStorage();
-      if (!choice) {
-        for (const name of firstMoves) window.addEventListener(name, onFirstMove, { passive: true });
-      }
+      import("@/lib/consent").then(({ readConsent, clearAnalyticsStorage }) => {
+        if (!live) return;
+        const choice = readConsent();
+        if (choice !== "accepted") clearAnalyticsStorage();
+        if (!choice) {
+          for (const name of firstMoves) window.addEventListener(name, onFirstMove, { passive: true });
+        }
+      });
     };
     const idle = window.requestIdleCallback
       ? window.requestIdleCallback(check, { timeout: 3000 })
@@ -61,6 +82,7 @@ export function ConsentBannerHost({ privacyHref }: { privacyHref: string | null 
     document.addEventListener("click", onClick);
 
     return () => {
+      live = false;
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
       removeFirstMoves();
@@ -68,9 +90,9 @@ export function ConsentBannerHost({ privacyHref }: { privacyHref: string | null 
     };
   }, []);
 
-  if (!open) return null;
+  if (!open || !Banner) return null;
   return (
-    <ConsentBanner
+    <Banner
       privacyHref={privacyHref}
       opener={open.opener}
       request={open.request}
