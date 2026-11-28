@@ -84,3 +84,6 @@ jobs:
 
       - name: Lighthouse, mobile, Privacy
         run: node scripts/lighthouse-check.mjs http://localhost:3000/privacy
+
+      - name: Lighthouse, mobile, Terms
+        run: node scripts/lighthouse-check.mjs http://localhost:3000/terms
