@@ -12,7 +12,7 @@
  * motion, so the phone heights differ for reduce motion.
  *
  * If a section's content changes, measure again: e2e/home-sections.spec.mjs
- * fails when a height here is more than 2px off.
+ * fails when a height here is more than one line of text off.
  */
 .home-main > #alumni ~ section {
   content-visibility: auto;
