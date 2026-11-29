@@ -55,6 +55,10 @@ test("three stages, the homepage's words, the copy team's lines and the student 
 
   // The same stage copy as the homepage section, word for word.
   await page.goto("/");
+  // The homepage section renders once it nears the screen (content-visibility:
+  // auto); until then it has no innerText.
+  await page.locator("#the-ascent [data-stages]").scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const homeStages = await page.locator("#the-ascent [data-stages] > li").allInnerTexts();
   await page.goto("/the-ascent");
   for (const [i, id] of ["prepare", "land", "thrive"].entries()) {

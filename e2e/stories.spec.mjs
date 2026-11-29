@@ -5,6 +5,12 @@
 import { expect, test } from "@playwright/test";
 
 const section = (page) => page.locator("section#stories");
+// The homepage's lower sections use content-visibility: auto, so one
+// renders on the frame after it nears the screen. Wait for that frame before
+// measuring or hit-testing it.
+const nextFrame = (page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
 const cards = (page) => section(page).locator("article");
 const fills = (page) => section(page).locator("[aria-hidden='true'] > span");
 const isPhone = (testInfo) => testInfo.project.name === "phone";
@@ -110,8 +116,13 @@ test("stories: still version, bars full and nothing sticks", async ({ page }) =>
 test("stories: with motion, bars fill with the scroll and are full at the bottom of the page", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  // Before the section reaches the screen, the bars are empty.
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // Before the section reaches the screen, the bars are empty: checked with
+  // the section just below the screen, where it has rendered.
+  await page.evaluate(() => {
+    const top = document.querySelector("section#stories").getBoundingClientRect().top + scrollY;
+    window.scrollTo(0, top - innerHeight - 8);
+  });
+  await nextFrame(page);
   await page.waitForTimeout(100);
   expect(Math.max(...(await fillScale(page)))).toBeLessThan(0.05);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

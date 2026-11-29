@@ -2,6 +2,7 @@
 @import "../components/cta-band/cta-band.css";
 @import "../components/fact-row/fact-row.css";
 @import "../components/consent-banner/consent-banner.css";
+@import "./home-sections.css";
 
 /*
  * CareerHaki design tokens.

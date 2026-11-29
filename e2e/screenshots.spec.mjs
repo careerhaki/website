@@ -29,6 +29,12 @@ for (const { name, path } of pages) {
     );
     expect(overflow, "pixels wider than the screen").toBeLessThanOrEqual(0);
 
+    // Draw everything first: sections with content-visibility: auto (the
+    // homepage's lower sections) are skipped while off screen, and a
+    // full-page screenshot would show them blank.
+    await page.addStyleTag({ content: "* { content-visibility: visible !important; }" });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
     await page.screenshot({
       path: `screenshots/${testInfo.project.name}/${name}.png`,
       fullPage: true,

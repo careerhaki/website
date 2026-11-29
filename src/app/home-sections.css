@@ -1,0 +1,45 @@
+/*
+ * Homepage: the sections after the logo strip skip style, layout and paint
+ * until they come near the screen (content-visibility: auto), so the first
+ * frame, with the headline, has less to do (decisions log, 28 Nov, plan C).
+ *
+ * While a section is skipped it takes the height given here, so the page is
+ * as tall as it will be and end-of-page and scroll positions don't move when
+ * it renders. Each height is the section's content box (padding is added on
+ * top), measured on the built page: phones at 412px wide (Pixel 7), desktop
+ * at 1440px. "auto" then keeps the section's real height once it has
+ * rendered, at any width. Sticky bars and stacked cards exist only with
+ * motion, so the phone heights differ for reduce motion.
+ *
+ * If a section's content changes, measure again: e2e/home-sections.spec.mjs
+ * fails when a height here is more than one line of text off.
+ */
+.home-main > #alumni ~ section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--home-section-height);
+}
+
+/* Phones (under 860px). */
+.home-main > [aria-labelledby="pain-title"] { --home-section-height: 1222.2px; }
+.home-main > [aria-labelledby="ascent-title"] { --home-section-height: 2006.2px; }
+.home-main > [aria-labelledby="results-title"] { --home-section-height: 736px; }
+.home-main > [aria-labelledby="stories-title"] { --home-section-height: 1977.1px; }
+.home-main > [aria-labelledby="team-title"] { --home-section-height: 782.5px; }
+.home-main > [aria-labelledby="faq-title"] { --home-section-height: 639.7px; }
+.home-main > [aria-labelledby="book-title"] { --home-section-height: 524.6px; }
+
+@media (width < 53.75rem) and (prefers-reduced-motion: reduce) {
+  .home-main > [aria-labelledby="ascent-title"] { --home-section-height: 1936.4px; }
+  .home-main > [aria-labelledby="stories-title"] { --home-section-height: 1953.1px; }
+}
+
+/* Desktop (from 860px). */
+@media (width >= 53.75rem) {
+  .home-main > [aria-labelledby="pain-title"] { --home-section-height: 973.8px; }
+  .home-main > [aria-labelledby="ascent-title"] { --home-section-height: 1048.5px; }
+  .home-main > [aria-labelledby="results-title"] { --home-section-height: 796.4px; }
+  .home-main > [aria-labelledby="stories-title"] { --home-section-height: 1354.9px; }
+  .home-main > [aria-labelledby="team-title"] { --home-section-height: 739.9px; }
+  .home-main > [aria-labelledby="faq-title"] { --home-section-height: 502.5px; }
+  .home-main > [aria-labelledby="book-title"] { --home-section-height: 688.1px; }
+}
