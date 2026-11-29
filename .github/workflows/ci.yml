@@ -20,7 +20,9 @@ jobs:
   check:
     name: Lint, test, build, screenshots, Lighthouse
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Seven pages, five Lighthouse runs each (about 55 s a run) take about
+    # 32 minutes, plus about 4 minutes before them.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
