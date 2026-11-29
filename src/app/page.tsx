@@ -236,7 +236,7 @@ const faq = {
 
 export default function HomePage() {
   return (
-    <main id="main">
+    <main id="main" className="home-main">
       <Hero {...hero} />
       <LogoStrip {...alumni} />
       <PainSection {...pain} />

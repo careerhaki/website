@@ -5,6 +5,12 @@
 import { expect, test } from "@playwright/test";
 
 const section = (page) => page.locator("section#team");
+// The homepage's lower sections use content-visibility: auto, so one
+// renders on the frame after it nears the screen. Wait for that frame before
+// measuring or hit-testing it.
+const nextFrame = (page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
 const row = (page) => section(page).getByRole("list");
 const items = (page) => row(page).locator(":scope > li");
 const card = (page, name) => section(page).locator("article").filter({ hasText: name });
@@ -54,6 +60,7 @@ test("people: the whole card opens its link, and the link is a 44px target", asy
   await page.goto("/");
   const target = card(page, "Nithish Reddy");
   await target.scrollIntoViewIfNeeded();
+  await nextFrame(page);
   const box = await target.boundingBox();
   const hit = await page.evaluate(
     ([x, y]) => document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href") ?? null,
