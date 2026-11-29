@@ -1,4 +1,4 @@
-// Runs Lighthouse three times with its default mobile settings (slow 4G,
+// Runs Lighthouse five times with its default mobile settings (slow 4G,
 // mid-range phone) and fails if a median score is under the minimum.
 // Usage: node scripts/lighthouse-check.mjs <url>
 import { execFileSync } from "node:child_process";
@@ -11,7 +11,7 @@ if (!url) {
 }
 
 const MINIMUM = 95;
-const RUNS = 3;
+const RUNS = 5;
 const categories = ["performance", "accessibility", "best-practices", "seo"];
 
 const runs = [];
